@@ -1,0 +1,21 @@
+{
+  "layers": {
+    "routing_edges": { "minzoom": 14, "maxzoom": 14 },
+    "routing_junctions": { "minzoom": 14, "maxzoom": 14 }
+  },
+  "settings": {
+    "minzoom": 14,
+    "maxzoom": 14,
+    "basezoom": 14,
+    "include_ids": true,
+    "high_resolution": true,
+    "compress": "gzip",
+    "name": "Shortbread Routing",
+    "version": "1.0.0",
+    "description": "Routing tiles for shortbread-router, schema v1. Not a Shortbread basemap: see config.json for that.",
+    "metadata": {
+      "routing_schema_version": 1,
+      "attribution": "<a href=\"https://www.openstreetmap.org/copyright\" target=\"_blank\">&copy; OpenStreetMap contributors</a>"
+    }
+  }
+}
