@@ -1,13 +1,23 @@
 {
   "layers": {
-    "routing_edges": { "minzoom": 14, "maxzoom": 14 },
-    "routing_junctions": { "minzoom": 14, "maxzoom": 14 }
+    "routing_edges": {
+      "minzoom": 14,
+      "maxzoom": 14,
+      "simplify_below": 0,
+      "combine_lines_below": 0
+    },
+    "routing_junctions": {
+      "minzoom": 14,
+      "maxzoom": 14,
+      "simplify_below": 0,
+      "combine_lines_below": 0
+    }
   },
   "settings": {
     "minzoom": 14,
     "maxzoom": 14,
     "basezoom": 14,
-    "include_ids": true,
+    "include_ids": false,
     "high_resolution": true,
     "compress": "gzip",
     "name": "Shortbread Routing",
@@ -16,6 +26,7 @@
     "metadata": {
       "routing_schema_version": 1,
       "attribution": "<a href=\"https://www.openstreetmap.org/copyright\" target=\"_blank\">&copy; OpenStreetMap contributors</a>"
-    }
+    },
+    "combine_below": 0
   }
 }
