@@ -22,9 +22,9 @@
     "compress": "gzip",
     "name": "Shortbread Routing",
     "version": "1.0.0",
-    "description": "Routing tiles for shortbread-router, schema v1. Not a Shortbread basemap: see config.json for that.",
+    "description": "Routing tiles for shortbread-router, schema v2. Not a Shortbread basemap: see config.json for that.",
     "metadata": {
-      "routing_schema_version": 1,
+      "routing_schema_version": 2,
       "attribution": "<a href=\"https://www.openstreetmap.org/copyright\" target=\"_blank\">&copy; OpenStreetMap contributors</a>"
     },
     "combine_below": 0
