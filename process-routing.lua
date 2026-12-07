@@ -1,4 +1,4 @@
--- Routing tiles for shortbread-router (schema v5).
+-- Routing tiles for shortbread-router (schema v6).
 --
 -- Input is NOT a raw OSM extract but the annotated PBF written by the
 -- shortbread-router preprocessor (packages/osm-graph):
@@ -48,7 +48,12 @@ end
 
 function way_function()
   if Find("sr:edge") ~= "yes" then return end
-  Layer("routing_edges", false)
+  -- A line shorter than a tile pixel would be dropped: keep it as a point.
+  if Find("sr:point") == "yes" then
+    LayerAsCentroid("routing_edges")
+  else
+    Layer("routing_edges", false)
+  end
   Attribute("id", Find("sr:id"))
   Attribute("from", Find("sr:from"))
   Attribute("to", Find("sr:to"))
