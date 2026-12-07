@@ -1,4 +1,4 @@
--- Routing tiles for shortbread-router (schema v4).
+-- Routing tiles for shortbread-router (schema v5).
 --
 -- Input is NOT a raw OSM extract but the annotated PBF written by the
 -- shortbread-router preprocessor (packages/osm-graph):
