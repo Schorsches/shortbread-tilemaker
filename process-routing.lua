@@ -1,4 +1,4 @@
--- Routing tiles for shortbread-router (schema v2).
+-- Routing tiles for shortbread-router (schema v3).
 --
 -- Input is NOT a raw OSM extract but the annotated PBF written by the
 -- shortbread-router preprocessor (packages/osm-graph):
@@ -9,7 +9,8 @@
 --     Policy IDs sr:<mode>_fw / sr:<mode>_bw (mode car, bike or foot;
 --     absent means 0, no access);
 --   * every Junction node is tagged sr:junction=yes, sr:id (its OSM node ID)
---     and sr:lon_e7 / sr:lat_e7 holding the exact source coordinates.
+--     and sr:lon_e7 / sr:lat_e7 holding the exact source coordinates, plus
+--     sr:blocked_<mode>=yes for each Mode a barrier there stops.
 -- Object IDs in that PBF are dense build-local numbers (tilemaker cannot hold
 -- full-size OSM IDs), so stable IDs travel as string attributes, never as
 -- MVT feature IDs.
@@ -21,12 +22,18 @@ node_keys = { "sr:junction" }
 -- Policy ID attributes, schema v2 (see packages/routing-tiles schema.ts).
 ACCESS_KEYS = { "car_fw", "car_bw", "bike_fw", "bike_bw", "foot_fw", "foot_bw" }
 
+-- Barrier attributes on Junctions, schema v3.
+BLOCKED_KEYS = { "blocked_car", "blocked_bike", "blocked_foot" }
+
 function node_function()
   if Find("sr:junction") ~= "yes" then return end
   Layer("routing_junctions", false)
   Attribute("id", Find("sr:id"))
   Attribute("lon_e7", Find("sr:lon_e7"))
   Attribute("lat_e7", Find("sr:lat_e7"))
+  for _, key in ipairs(BLOCKED_KEYS) do
+    if Find("sr:" .. key) == "yes" then AttributeBoolean(key, true) end
+  end
 end
 
 function way_function()
