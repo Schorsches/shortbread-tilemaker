@@ -1,4 +1,4 @@
--- Routing tiles for shortbread-router (schema v3).
+-- Routing tiles for shortbread-router (schema v4).
 --
 -- Input is NOT a raw OSM extract but the annotated PBF written by the
 -- shortbread-router preprocessor (packages/osm-graph):
@@ -10,14 +10,17 @@
 --     absent means 0, no access);
 --   * every Junction node is tagged sr:junction=yes, sr:id (its OSM node ID)
 --     and sr:lon_e7 / sr:lat_e7 holding the exact source coordinates, plus
---     sr:blocked_<mode>=yes for each Mode a barrier there stops.
+--     sr:blocked_<mode>=yes for each Mode a barrier there stops;
+--   * every Turn restriction is a node at its first via Junction, tagged
+--     sr:turn=yes, sr:id, sr:kind (no / only), sr:modes, sr:edges and
+--     sr:junctions (comma-separated lists, see routing-tiles schema.ts).
 -- Object IDs in that PBF are dense build-local numbers (tilemaker cannot hold
 -- full-size OSM IDs), so stable IDs travel as string attributes, never as
 -- MVT feature IDs.
 -- The stock Shortbread basemap (config.json / process.lua) is untouched.
 -- Kind values follow the Shortbread "streets" layer.
 
-node_keys = { "sr:junction" }
+node_keys = { "sr:junction", "sr:turn" }
 
 -- Policy ID attributes, schema v2 (see packages/routing-tiles schema.ts).
 ACCESS_KEYS = { "car_fw", "car_bw", "bike_fw", "bike_bw", "foot_fw", "foot_bw" }
@@ -26,6 +29,13 @@ ACCESS_KEYS = { "car_fw", "car_bw", "bike_fw", "bike_bw", "foot_fw", "foot_bw" }
 BLOCKED_KEYS = { "blocked_car", "blocked_bike", "blocked_foot" }
 
 function node_function()
+  if Find("sr:turn") == "yes" then
+    Layer("routing_turns", false)
+    for _, key in ipairs({ "id", "kind", "modes", "edges", "junctions" }) do
+      Attribute(key, Find("sr:" .. key))
+    end
+    return
+  end
   if Find("sr:junction") ~= "yes" then return end
   Layer("routing_junctions", false)
   Attribute("id", Find("sr:id"))

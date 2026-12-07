@@ -11,6 +11,12 @@
       "maxzoom": 14,
       "simplify_below": 0,
       "combine_lines_below": 0
+    },
+    "routing_turns": {
+      "minzoom": 14,
+      "maxzoom": 14,
+      "simplify_below": 0,
+      "combine_lines_below": 0
     }
   },
   "settings": {
@@ -22,9 +28,9 @@
     "compress": "gzip",
     "name": "Shortbread Routing",
     "version": "1.0.0",
-    "description": "Routing tiles for shortbread-router, schema v3. Not a Shortbread basemap: see config.json for that.",
+    "description": "Routing tiles for shortbread-router, schema v4. Not a Shortbread basemap: see config.json for that.",
     "metadata": {
-      "routing_schema_version": 3,
+      "routing_schema_version": 4,
       "attribution": "<a href=\"https://www.openstreetmap.org/copyright\" target=\"_blank\">&copy; OpenStreetMap contributors</a>"
     },
     "combine_below": 0
