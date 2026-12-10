@@ -1,4 +1,4 @@
--- Routing tiles for shortbread-router (schema v7).
+-- Routing tiles for shortbread-router (schema v8).
 --
 -- Input is NOT a raw OSM extract but the annotated PBF written by the
 -- shortbread-router preprocessor (packages/osm-graph):
@@ -63,8 +63,13 @@ function node_function()
     for _, key in ipairs(TURN_KEYS) do Attribute(key, Find("sr:" .. key)) end
     if coarse then
       Layer("coarse_turns", false)
-      for _, key in ipairs(TURN_KEYS) do Attribute(key, Find("sr:" .. key)) end
-      Attribute("modes", Find("sr:coarse_modes"))
+      for _, key in ipairs(TURN_KEYS) do
+        if key == "modes" then
+          Attribute(key, Find("sr:coarse_modes"))
+        else
+          Attribute(key, Find("sr:" .. key))
+        end
+      end
     end
     return
   end
