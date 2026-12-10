@@ -9,7 +9,7 @@
 --     Policy IDs sr:<mode>_fw / sr:<mode>_bw (mode car, bike or foot;
 --     absent means 0, no access), plus its source way's street tags under
 --     their OSM keys (highway, surface, bicycle, horse, tracktype, tunnel,
---     covered, bridge, service, layer, oneway) and, if the build asks for
+--     covered, bridge, service, layer, oneway, area, type) and, if the build asks for
 --     names, name and ref;
 --   * every Junction node is tagged sr:junction=yes and sr:id (its OSM node
 --     ID), plus sr:blocked_<mode>=yes for each Mode a barrier there stops; its
@@ -41,6 +41,10 @@ WORD = 2147483648
 -- An integer ID held in a decimal string, as two integer attributes.
 function IdAttribute(name, value)
   local id = tonumber(value)
+  -- An ID beyond 2^53 would lose precision in the client's doubles.
+  if id == nil or id ~= math.floor(id) or math.abs(id) > 9007199254740991 then
+    error("routing tiles: " .. name .. " " .. tostring(value) .. " is not an ID")
+  end
   local high = math.floor(id / WORD)
   AttributeInteger(name, id - high * WORD)
   if high ~= 0 then AttributeInteger(name .. "_hi", high) end
@@ -94,7 +98,30 @@ HIGHWAY_CLASS = {
   steps = 1, platform = 1,
 }
 
+-- The highway values process_streets gives a kind; others get no streets feature.
+STREET_HIGHWAYS = {
+  motorway = true, motorway_link = true, trunk = true, trunk_link = true, primary = true,
+  primary_link = true, secondary = true, secondary_link = true, tertiary = true,
+  tertiary_link = true, unclassified = true, residential = true, bus_guideway = true,
+  busway = true, living_street = true, pedestrian = true, track = true, service = true,
+  footway = true, steps = true, path = true, cycleway = true,
+}
+
+-- Whether process.lua writes a streets feature for this way: it skips ways tagged as areas
+-- (process.lua's area_yes_multi_boundary) and highways it gives no kind.
+function IsStreet()
+  local t = Find("type")
+  return STREET_HIGHWAYS[Find("highway")] and Find("area") ~= "yes"
+    and t ~= "multipolygon" and t ~= "boundary"
+end
+
+-- The streets attributes, or streets=false for an Edge the stock basemap draws no street for,
+-- so a style drawing its streets from these tiles can leave it out.
 function StreetAttributes()
+  if not IsStreet() then
+    AttributeBoolean("streets", false)
+    return
+  end
   local surface = Find("surface")
   if UNPAVED[surface] or PAVED[surface] then surface = "unpaved" else surface = "" end
   local oneway = Find("oneway")
