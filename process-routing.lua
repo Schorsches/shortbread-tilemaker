@@ -17,6 +17,10 @@
 --   * every Turn restriction is a node at its first via Junction, tagged
 --     sr:turn=yes, sr:id, sr:kind (no / only), sr:modes, sr:edges and
 --     sr:junctions (comma-separated lists, see routing-tiles schema.ts).
+-- Members of the Coarse network (ADR 0008) are tagged sr:coarse=yes and are
+-- written again at z11, with car attributes only: its Turn restrictions take
+-- their Modes from sr:coarse_modes, and an Edge too short for a z11 line has
+-- sr:coarse_point=yes.
 -- Object IDs in that PBF are dense build-local numbers (tilemaker cannot hold
 -- full-size OSM IDs), so stable IDs travel as attributes, never as MVT feature
 -- IDs. tilemaker writes 32-bit integers only, so an ID is split into two words:
@@ -50,11 +54,17 @@ function IdAttribute(name, value)
   if high ~= 0 then AttributeInteger(name .. "_hi", high) end
 end
 
+TURN_KEYS = { "id", "kind", "modes", "edges", "junctions" }
+
 function node_function()
+  local coarse = Find("sr:coarse") == "yes"
   if Find("sr:turn") == "yes" then
     Layer("routing_turns", false)
-    for _, key in ipairs({ "id", "kind", "modes", "edges", "junctions" }) do
-      Attribute(key, Find("sr:" .. key))
+    for _, key in ipairs(TURN_KEYS) do Attribute(key, Find("sr:" .. key)) end
+    if coarse then
+      Layer("coarse_turns", false)
+      for _, key in ipairs(TURN_KEYS) do Attribute(key, Find("sr:" .. key)) end
+      Attribute("modes", Find("sr:coarse_modes"))
     end
     return
   end
@@ -63,6 +73,11 @@ function node_function()
   IdAttribute("id", Find("sr:id"))
   for _, key in ipairs(BLOCKED_KEYS) do
     if Find("sr:" .. key) == "yes" then AttributeBoolean(key, true) end
+  end
+  if coarse then
+    Layer("coarse_junctions", false)
+    IdAttribute("id", Find("sr:id"))
+    if Find("sr:blocked_car") == "yes" then AttributeBoolean("blocked_car", true) end
   end
 end
 
@@ -147,14 +162,14 @@ function StreetAttributes()
   if ref ~= "" then Attribute("ref", ref) end
 end
 
-function way_function()
-  if Find("sr:edge") ~= "yes" then return end
-  -- A line shorter than a tile pixel would be dropped: keep it as a point.
-  if Find("sr:point") == "yes" then
-    LayerAsCentroid("routing_edges")
-  else
-    Layer("routing_edges", false)
-  end
+-- Start an Edge feature in a layer; a line shorter than a tile pixel would be
+-- dropped, so it is kept as a point.
+function EdgeLayer(layer, point)
+  if point then LayerAsCentroid(layer) else Layer(layer, false) end
+end
+
+-- The topology and cost attributes of an Edge, with the given Policy ID keys.
+function EdgeAttributes(accessKeys)
   local way, split = string.match(Find("sr:id"), "^(-?%d+):(%d+)$")
   IdAttribute("way", way)
   if tonumber(split) ~= 0 then AttributeInteger("split", tonumber(split)) end
@@ -162,10 +177,22 @@ function way_function()
   IdAttribute("to", Find("sr:to"))
   Attribute("kind", Find("sr:kind"))
   AttributeBoolean("link", Find("sr:link") == "yes")
-  StreetAttributes()
   AttributeInteger("length_dm", tonumber(Find("sr:length_dm")) or 0)
-  for _, key in ipairs(ACCESS_KEYS) do
+  for _, key in ipairs(accessKeys) do
     local id = tonumber(Find("sr:" .. key))
     if id then AttributeInteger(key, id) end
+  end
+end
+
+CAR_ACCESS_KEYS = { "car_fw", "car_bw" }
+
+function way_function()
+  if Find("sr:edge") ~= "yes" then return end
+  EdgeLayer("routing_edges", Find("sr:point") == "yes")
+  EdgeAttributes(ACCESS_KEYS)
+  StreetAttributes()
+  if Find("sr:coarse") == "yes" then
+    EdgeLayer("coarse_edges", Find("sr:coarse_point") == "yes")
+    EdgeAttributes(CAR_ACCESS_KEYS)
   end
 end

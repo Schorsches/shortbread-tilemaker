@@ -17,10 +17,28 @@
       "maxzoom": 14,
       "simplify_below": 0,
       "combine_lines_below": 0
+    },
+    "coarse_edges": {
+      "minzoom": 11,
+      "maxzoom": 11,
+      "simplify_below": 0,
+      "combine_lines_below": 0
+    },
+    "coarse_junctions": {
+      "minzoom": 11,
+      "maxzoom": 11,
+      "simplify_below": 0,
+      "combine_lines_below": 0
+    },
+    "coarse_turns": {
+      "minzoom": 11,
+      "maxzoom": 11,
+      "simplify_below": 0,
+      "combine_lines_below": 0
     }
   },
   "settings": {
-    "minzoom": 14,
+    "minzoom": 11,
     "maxzoom": 14,
     "basezoom": 14,
     "include_ids": false,
@@ -28,7 +46,7 @@
     "compress": "gzip",
     "name": "Shortbread Routing",
     "version": "1.0.0",
-    "description": "Routing tiles for shortbread-router, schema v7. Not a Shortbread basemap: see config.json for that.",
+    "description": "Routing tiles for shortbread-router, schema v7: the Routing graph at z14 and the Coarse network at z11. Not a Shortbread basemap: see config.json for that.",
     "metadata": {
       "routing_schema_version": 7,
       "attribution": "<a href=\"https://www.openstreetmap.org/copyright\" target=\"_blank\">&copy; OpenStreetMap contributors</a>"
