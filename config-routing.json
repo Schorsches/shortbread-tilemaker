@@ -30,7 +30,7 @@
     "version": "1.0.0",
     "description": "Routing tiles for shortbread-router, schema v7. Not a Shortbread basemap: see config.json for that.",
     "metadata": {
-      "routing_schema_version": 6,
+      "routing_schema_version": 7,
       "attribution": "<a href=\"https://www.openstreetmap.org/copyright\" target=\"_blank\">&copy; OpenStreetMap contributors</a>"
     },
     "combine_below": 0

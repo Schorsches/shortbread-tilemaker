@@ -7,7 +7,10 @@
 --     sr:from / sr:to (junction node IDs), sr:kind / sr:link (Shortbread
 --     street kind, decided by the preprocessor), sr:length_dm and the
 --     Policy IDs sr:<mode>_fw / sr:<mode>_bw (mode car, bike or foot;
---     absent means 0, no access);
+--     absent means 0, no access), plus its source way's street tags under
+--     their OSM keys (highway, surface, bicycle, horse, tracktype, tunnel,
+--     covered, bridge, service, layer, oneway) and, if the build asks for
+--     names, name and ref;
 --   * every Junction node is tagged sr:junction=yes and sr:id (its OSM node
 --     ID), plus sr:blocked_<mode>=yes for each Mode a barrier there stops; its
 --     point geometry gives its position;
@@ -19,7 +22,11 @@
 -- IDs. tilemaker writes 32-bit integers only, so an ID is split into two words:
 -- the low 31 bits under its name and the rest under <name>_hi, omitted when 0.
 -- The stock Shortbread basemap (config.json / process.lua) is untouched.
--- Kind values follow the Shortbread "streets" layer.
+-- Kind values follow the Shortbread "streets" layer, and every Edge carries the
+-- attributes and feature order the stock process.lua gives a "streets" feature
+-- at z14, so a Shortbread style can draw its streets from these tiles (ADR 0009).
+-- StreetAttributes repeats process_streets and setZOrder from process.lua: keep
+-- them in step (the region-pack streets test compares the two).
 
 node_keys = { "sr:junction", "sr:turn" }
 
@@ -55,6 +62,64 @@ function node_function()
   end
 end
 
+-- As process.lua's toTunnelBool and toBridgeBool.
+function IsTunnel(tunnel, covered)
+  return tunnel == "yes" or tunnel == "culvert" or tunnel == "building_passage" or covered == "yes"
+end
+
+function IsBridge(bridge)
+  return bridge == "yes" or bridge == "viaduct" or bridge == "boardwalk" or bridge == "cantilever"
+    or bridge == "covered" or bridge == "low_water_crossing" or bridge == "movable" or bridge == "trestle"
+end
+
+UNPAVED = {
+  unpaved = true, compacted = true, dirt = true, earth = true, fine_gravel = true, grass = true,
+  grass_paver = true, gravel = true, ground = true, mud = true, pebblestone = true, salt = true,
+  woodchips = true, clay = true,
+}
+-- process.lua maps these paved surfaces to "unpaved" too; kept so the attributes match.
+PAVED = {
+  paved = true, asphalt = true, cobblestone = true, ["cobblestone:flattended"] = true, sett = true,
+  concrete = true, ["concrete:lanes"] = true, ["concrete:plates"] = true, paving_stones = true,
+}
+
+-- Z order of a street as process.lua's setZOrder gives it. There the bridge and tunnel
+-- terms call toBridgeBool and toTunnelBool without arguments, so they never apply.
+HIGHWAY_CLASS = {
+  motorway = 10, trunk = 9, primary = 8, secondary = 7, tertiary = 6,
+  unclassified = 5, residential = 5, road = 5, motorway_link = 5, trunk_link = 5,
+  primary_link = 5, secondary_link = 5, tertiary_link = 5, busway = 5, bus_guideway = 5,
+  living_street = 4, pedestrian = 4, service = 3,
+  footway = 2, bridleway = 2, cycleway = 2, path = 2, track = 2,
+  steps = 1, platform = 1,
+}
+
+function StreetAttributes()
+  local surface = Find("surface")
+  if UNPAVED[surface] or PAVED[surface] then surface = "unpaved" else surface = "" end
+  local oneway = Find("oneway")
+  Attribute("surface", surface)
+  Attribute("bicycle", Find("bicycle"))
+  Attribute("horse", Find("horse"))
+  AttributeBoolean("tunnel", IsTunnel(Find("tunnel"), Find("covered")))
+  AttributeBoolean("bridge", IsBridge(Find("bridge")))
+  AttributeBoolean("oneway", oneway == "yes" or oneway == "1" or oneway == "true" or oneway == "-1")
+  AttributeBoolean("oneway_reverse", oneway == "-1")
+  local tracktype = Find("tracktype")
+  if tracktype ~= "" then Attribute("tracktype", tracktype) end
+  AttributeBoolean("rail", false)
+  local service = Find("service")
+  if service ~= "" then Attribute("service", service) end
+  local layer = tonumber(Find("layer"))
+  local z = 0
+  if layer ~= nil then z = math.max(-7, math.min(7, layer)) * 14 end
+  ZOrder(z + (HIGHWAY_CLASS[Find("highway")] or 0))
+  local name = Find("name")
+  if name ~= "" then Attribute("name", name) end
+  local ref = Find("ref")
+  if ref ~= "" then Attribute("ref", ref) end
+end
+
 function way_function()
   if Find("sr:edge") ~= "yes" then return end
   -- A line shorter than a tile pixel would be dropped: keep it as a point.
@@ -69,7 +134,8 @@ function way_function()
   IdAttribute("from", Find("sr:from"))
   IdAttribute("to", Find("sr:to"))
   Attribute("kind", Find("sr:kind"))
-  if Find("sr:link") == "yes" then AttributeBoolean("link", true) end
+  AttributeBoolean("link", Find("sr:link") == "yes")
+  StreetAttributes()
   AttributeInteger("length_dm", tonumber(Find("sr:length_dm")) or 0)
   for _, key in ipairs(ACCESS_KEYS) do
     local id = tonumber(Find("sr:" .. key))
