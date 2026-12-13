@@ -1,4 +1,4 @@
--- Routing tiles for shortbread-router (schema v8).
+-- Routing tiles for shortbread-router (schema v9).
 --
 -- Input is NOT a raw OSM extract but the annotated PBF written by the
 -- shortbread-router preprocessor (packages/osm-graph):
@@ -7,7 +7,8 @@
 --     sr:from / sr:to (junction node IDs), sr:kind / sr:link (Shortbread
 --     street kind, decided by the preprocessor), sr:length_dm and the
 --     Policy IDs sr:<mode>_fw / sr:<mode>_bw (mode car, bike or foot;
---     absent means 0, no access), plus its source way's street tags under
+--     absent means 0, no access), sr:main_<mode>=yes for each Mode whose main
+--     network it belongs to, plus its source way's street tags under
 --     their OSM keys (highway, surface, bicycle, horse, tracktype, tunnel,
 --     covered, bridge, service, layer, oneway, area, type) and, if the build asks for
 --     names, name and ref;
@@ -39,6 +40,9 @@ ACCESS_KEYS = { "car_fw", "car_bw", "bike_fw", "bike_bw", "foot_fw", "foot_bw" }
 
 -- Barrier attributes on Junctions, schema v3.
 BLOCKED_KEYS = { "blocked_car", "blocked_bike", "blocked_foot" }
+
+-- Main network attributes on Edges, schema v9.
+MAIN_KEYS = { "main_car", "main_bike", "main_foot" }
 
 WORD = 2147483648
 
@@ -195,6 +199,9 @@ function way_function()
   if Find("sr:edge") ~= "yes" then return end
   EdgeLayer("routing_edges", Find("sr:point") == "yes")
   EdgeAttributes(ACCESS_KEYS)
+  for _, key in ipairs(MAIN_KEYS) do
+    if Find("sr:" .. key) == "yes" then AttributeBoolean(key, true) end
+  end
   StreetAttributes()
   if Find("sr:coarse") == "yes" then
     EdgeLayer("coarse_edges", Find("sr:coarse_point") == "yes")
