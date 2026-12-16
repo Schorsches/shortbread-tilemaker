@@ -100,17 +100,6 @@ function IsBridge(bridge)
     or bridge == "covered" or bridge == "low_water_crossing" or bridge == "movable" or bridge == "trestle"
 end
 
-UNPAVED = {
-  unpaved = true, compacted = true, dirt = true, earth = true, fine_gravel = true, grass = true,
-  grass_paver = true, gravel = true, ground = true, mud = true, pebblestone = true, salt = true,
-  woodchips = true, clay = true,
-}
--- process.lua maps these paved surfaces to "unpaved" too; kept so the attributes match.
-PAVED = {
-  paved = true, asphalt = true, cobblestone = true, ["cobblestone:flattended"] = true, sett = true,
-  concrete = true, ["concrete:lanes"] = true, ["concrete:plates"] = true, paving_stones = true,
-}
-
 -- Z order of a street as process.lua's setZOrder gives it. There the bridge and tunnel
 -- terms call toBridgeBool and toTunnelBool without arguments, so they never apply.
 HIGHWAY_CLASS = {
@@ -146,10 +135,8 @@ function StreetAttributes()
     AttributeBoolean("streets", false)
     return
   end
-  local surface = Find("surface")
-  if UNPAVED[surface] or PAVED[surface] then surface = "unpaved" else surface = "" end
   local oneway = Find("oneway")
-  Attribute("surface", surface)
+  Attribute("surface", Find("surface"))
   Attribute("bicycle", Find("bicycle"))
   Attribute("horse", Find("horse"))
   AttributeBoolean("tunnel", IsTunnel(Find("tunnel"), Find("covered")))
