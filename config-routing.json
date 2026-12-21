@@ -18,6 +18,12 @@
       "simplify_below": 0,
       "combine_lines_below": 0
     },
+    "matching_links": {
+      "minzoom": 14,
+      "maxzoom": 14,
+      "simplify_below": 0,
+      "combine_lines_below": 0
+    },
     "coarse_edges": {
       "minzoom": 11,
       "maxzoom": 11,
@@ -46,9 +52,9 @@
     "compress": "gzip",
     "name": "Shortbread Routing",
     "version": "1.0.0",
-    "description": "Routing tiles for shortbread-router, schema v9: the Routing graph at z14 and the Coarse network at z11. Not a Shortbread basemap: see config.json for that.",
+    "description": "Routing tiles for shortbread-router, schema v11: the Routing graph at z14 and the Coarse network at z11. Not a Shortbread basemap: see config.json for that.",
     "metadata": {
-      "routing_schema_version": 9,
+      "routing_schema_version": 11,
       "attribution": "<a href=\"https://www.openstreetmap.org/copyright\" target=\"_blank\">&copy; OpenStreetMap contributors</a>"
     },
     "combine_below": 0

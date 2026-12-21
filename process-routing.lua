@@ -1,4 +1,4 @@
--- Routing tiles for shortbread-router (schema v9).
+-- Routing tiles for shortbread-router (schema v11).
 --
 -- Input is NOT a raw OSM extract but the annotated PBF written by the
 -- shortbread-router preprocessor (packages/osm-graph):
@@ -11,13 +11,18 @@
 --     network it belongs to, plus its source way's street tags under
 --     their OSM keys (highway, surface, bicycle, horse, tracktype, tunnel,
 --     covered, bridge, service, layer, oneway, area, type) and, if the build asks for
---     names, name and ref;
+--     names, name and ref; sr:athletics_track=yes marks a leisure=track way. An Edge
+--     without any Policy ID is a Matching-only Edge: no Mode may route on it, and it
+--     carries streets=false;
 --   * every Junction node is tagged sr:junction=yes and sr:id (its OSM node
 --     ID), plus sr:blocked_<mode>=yes for each Mode a barrier there stops; its
 --     point geometry gives its position;
 --   * every Turn restriction is a node at its first via Junction, tagged
 --     sr:turn=yes, sr:id, sr:kind (no / only), sr:modes, sr:edges and
---     sr:junctions (comma-separated lists, see routing-tiles schema.ts).
+--     sr:junctions (comma-separated lists, see routing-tiles schema.ts);
+--   * every Matching link is a node at its Junction, tagged sr:match_link=yes,
+--     sr:junction_id, sr:edge (Edge ID) and sr:fraction_e6: the Junction of a
+--     Matching-only Edge that lies part way along that Edge. Routers skip its layer.
 -- Members of the Coarse network (ADR 0008) are tagged sr:coarse=yes and are
 -- written again at z11, with car attributes only: its Turn restrictions take
 -- their Modes from sr:coarse_modes, and an Edge too short for a z11 line has
@@ -33,7 +38,7 @@
 -- StreetAttributes repeats process_streets and setZOrder from process.lua: keep
 -- them in step (the region-pack streets test compares the two).
 
-node_keys = { "sr:junction", "sr:turn" }
+node_keys = { "sr:junction", "sr:turn", "sr:match_link" }
 
 -- Policy ID attributes, schema v2 (see packages/routing-tiles schema.ts).
 ACCESS_KEYS = { "car_fw", "car_bw", "bike_fw", "bike_bw", "foot_fw", "foot_bw" }
@@ -75,6 +80,13 @@ function node_function()
         end
       end
     end
+    return
+  end
+  if Find("sr:match_link") == "yes" then
+    Layer("matching_links", false)
+    IdAttribute("junction", Find("sr:junction_id"))
+    Attribute("edge", Find("sr:edge"))
+    AttributeInteger("fraction_e6", tonumber(Find("sr:fraction_e6")))
     return
   end
   if Find("sr:junction") ~= "yes" then return end
@@ -189,6 +201,7 @@ function way_function()
   for _, key in ipairs(MAIN_KEYS) do
     if Find("sr:" .. key) == "yes" then AttributeBoolean(key, true) end
   end
+  if Find("sr:athletics_track") == "yes" then AttributeBoolean("athletics_track", true) end
   StreetAttributes()
   if Find("sr:coarse") == "yes" then
     EdgeLayer("coarse_edges", Find("sr:coarse_point") == "yes")
