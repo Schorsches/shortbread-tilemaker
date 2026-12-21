@@ -21,8 +21,9 @@
 --     sr:turn=yes, sr:id, sr:kind (no / only), sr:modes, sr:edges and
 --     sr:junctions (comma-separated lists, see routing-tiles schema.ts);
 --   * every Matching link is a node at its Junction, tagged sr:match_link=yes,
---     sr:junction_id, sr:edge (Edge ID) and sr:fraction_e6: the Junction of a
---     Matching-only Edge that lies part way along that Edge. Routers skip its layer.
+--     sr:junction_id, sr:edge (ID of a routable Edge) and sr:fraction_e6: a
+--     Junction of a Matching-only Edge that lies part way along that routable Edge.
+--     Routers skip its layer.
 -- Members of the Coarse network (ADR 0008) are tagged sr:coarse=yes and are
 -- written again at z11, with car attributes only: its Turn restrictions take
 -- their Modes from sr:coarse_modes, and an Edge too short for a z11 line has
